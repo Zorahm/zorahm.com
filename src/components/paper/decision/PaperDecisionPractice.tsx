@@ -2,8 +2,8 @@
 
 import type { CSSProperties, MouseEvent } from "react";
 import type { getPaperDecisionPractice } from "@/content/paperDecision";
-import { DotPlate } from "./eco/DotPlate";
-import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from "./eco/icons";
+import { DotPlate } from "../../eco/DotPlate";
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from "../../eco/icons";
 import { PaperTabs } from "./PaperDecisionControls";
 import styles from "./PaperDecisionPractice.module.css";
 

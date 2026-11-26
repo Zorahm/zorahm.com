@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { CheckIcon, CopyIcon } from "./eco/icons";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCopy } from "@/lib/useCopy";
+import { CheckIcon, CopyIcon } from "../../eco/icons";
 import styles from "./PaperDecisionPage.module.css";
 
 export function PaperTabs({
@@ -71,7 +72,7 @@ export function PaperTabs({
 export function PaperJson({
   json,
   label,
-  copy,
+  copy: copyLabel,
   copied,
   copyFailed,
 }: {
@@ -81,28 +82,14 @@ export function PaperJson({
   copied: string;
   copyFailed: string;
 }) {
-  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  async function copyJson() {
-    clearTimeout(timer.current);
-    try {
-      await navigator.clipboard.writeText(json);
-      setStatus("copied");
-      timer.current = setTimeout(() => setStatus("idle"), 2000);
-    } catch {
-      setStatus("error");
-    }
-  }
+  const { status, copy } = useCopy(2000);
 
   return (
     <div className={styles.json}>
       <div className={styles.jsonTools}>
-        <button type="button" onClick={copyJson}>
+        <button type="button" onClick={() => copy(json)}>
           {status === "copied" ? <CheckIcon /> : <CopyIcon />}
-          {copy}
+          {copyLabel}
         </button>
         <span role="status">{status === "copied" ? copied : status === "error" ? copyFailed : ""}</span>
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
 import {
   aiPath,
   getAiEntries,
@@ -12,6 +11,8 @@ import {
   type AiEntryId,
   type Lang,
 } from "@/content";
+import { twoDigits } from "@/lib/format";
+import { useCopy } from "@/lib/useCopy";
 import { GitHubCard } from "./eco/GitHubCard";
 import { DotPlate } from "./eco/DotPlate";
 import { EcoShell } from "./eco/EcoShell";
@@ -19,9 +20,6 @@ import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon, CopyIcon } from "./eco/icon
 import type { PlateShape } from "./eco/plate";
 import eco from "./eco/eco.module.css";
 import styles from "./AiPage.module.css";
-
-/** Counters and indices are set in two digits: 01, 04 */
-const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 /** The dotted figure on each project's card */
 const COVERS: Record<AiEntryId, PlateShape> = {
@@ -33,19 +31,7 @@ const COVERS: Record<AiEntryId, PlateShape> = {
 /** Install commands with a button that copies all of them at once */
 function Install({ entry, lang }: { entry: Extract<AiEntry, { kind: "plugin" | "skill" }>; lang: Lang }) {
   const ui = getUi(lang);
-  const [copied, setCopied] = useState(false);
-  const timer = useRef(0);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(entry.install.join("\n"));
-    } catch {
-      return; // Nothing was copied, so nothing to confirm
-    }
-    setCopied(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 1800);
-  };
+  const { copied, copy } = useCopy(1800);
 
   return (
     <div className={styles.install}>
@@ -55,7 +41,7 @@ function Install({ entry, lang }: { entry: Extract<AiEntry, { kind: "plugin" | "
       <button
         type="button"
         className={eco.secondarySmall}
-        onClick={copy}
+        onClick={() => copy(entry.install.join("\n"))}
         title={ui.ai.copyInstall}
       >
         {copied ? <CheckIcon /> : <CopyIcon />}

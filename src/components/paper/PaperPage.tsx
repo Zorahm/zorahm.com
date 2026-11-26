@@ -9,15 +9,13 @@ import {
   paperPath,
   type Lang,
 } from "@/content";
-import { GitHubCard } from "./eco/GitHubCard";
-import { DotPlate } from "./eco/DotPlate";
-import { EcoShell } from "./eco/EcoShell";
-import { ArrowLeftIcon, ArrowRightIcon } from "./eco/icons";
-import eco from "./eco/eco.module.css";
+import { twoDigits } from "@/lib/format";
+import { DotPlate } from "../eco/DotPlate";
+import { EcoShell } from "../eco/EcoShell";
+import { GitHubCard } from "../eco/GitHubCard";
+import { ArrowLeftIcon, ArrowRightIcon } from "../eco/icons";
+import eco from "../eco/eco.module.css";
 import styles from "./PaperPage.module.css";
-
-/** Counters and indices are set in two digits: 01, 04 */
-const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The /paper index: the site's articles, newest first. Each card links to

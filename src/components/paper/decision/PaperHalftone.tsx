@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useScheme } from "./eco/EcoShell";
+import { useScheme } from "../../eco/EcoShell";
 import styles from "./PaperDecisionPage.module.css";
 
 function drawHalftone(

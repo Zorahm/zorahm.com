@@ -1,4 +1,4 @@
-import { PaperPage } from "@/components/PaperPage";
+import { PaperPage } from "@/components/paper/PaperPage";
 import { buildPaperMetadata } from "../../shared";
 
 export { ecoViewport as viewport } from "../../shared";

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { getBodies, getUi, langPath, otherLang, space3dPath, spacePath, type Lang } from "@/content";
+import { twoDigits } from "@/lib/format";
 import { EcoShell } from "./eco/EcoShell";
 import { ArrowLeftIcon, ArrowRightIcon } from "./eco/icons";
 import { resetSpace, selectBody, useSpaceStore, zoomCamera } from "./space/camera";
@@ -15,9 +16,6 @@ const SpaceField = dynamic(() => import("./space/SpaceField"), { ssr: false });
 
 /** One press of a zoom button, as a factor */
 const ZOOM_STEP = 1.35;
-
-/** Counters and indices are set in two digits: 01, 04 */
-const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Страница /space: солнечная система теми же точками, что и кадры главной.

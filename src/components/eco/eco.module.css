@@ -331,7 +331,7 @@
   transition: transform 90ms linear;
 }
 
-/* Sticky bar that frosts whatever scrolls under it */
+/* Sticky bar; stays transparent so the nav pill and tools float over the page */
 .header {
   position: sticky;
   top: 0;
@@ -341,9 +341,7 @@
   display: flex;
   align-items: center;
   gap: 48px;
-  background: color-mix(in srgb, var(--ground) 82%, transparent);
-  backdrop-filter: saturate(1.6) blur(16px);
-  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  background: transparent;
 }
 
 /* The mark is 29px tall; this lifts the touch target to 44px around it without moving it */
@@ -391,14 +389,6 @@
 .navLink[aria-current="page"]:hover {
   color: var(--on-signal);
   background: var(--signal);
-}
-
-/* The bar itself stays out of the way; each link carries its own pill */
-:global([data-theme="dark"]) .header,
-:global(html[data-bench="dark"]) .header {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .tools {

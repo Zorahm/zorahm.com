@@ -12,42 +12,27 @@ import {
   spacePath,
   type Lang,
 } from "@/content";
-import type { Stats } from "./space3d/renderer";
+import { BodyCard } from "./BodyCard";
+import { ControlsPanel } from "./ControlsPanel";
+import { LoadingOverlay } from "./LoadingOverlay";
+import type { Stats } from "./renderer";
 import {
-  DEFAULT_PARAMS,
   releaseRoam,
   resetScene,
   resetView,
   roamKey,
   selectBody3d,
   setParam,
-  toggleAuto,
-  toggleBorders,
   toggleHidden,
   useView3dStore,
-  type Params,
-} from "./space3d/state";
+} from "./state";
 import styles from "./Space3DPage.module.css";
 
 // WebGL живёт только в браузере, на сервере рендерить нечего
-const Scene3D = dynamic(() => import("./space3d/Scene3D"), { ssr: false });
-
-/** Ползунки панели: ключ параметра и пределы в процентах */
-const SLIDERS: { key: keyof Params; max: number }[] = [
-  { key: "time", max: 400 },
-  { key: "exposure", max: 220 },
-  { key: "orbits", max: 200 },
-  { key: "glow", max: 200 },
-  { key: "stars", max: 200 },
-];
+const Scene3D = dynamic(() => import("./Scene3D"), { ssr: false });
 
 /**
  * Страница /space-3d: солнечная система, посчитанная лучами.
- *
- * Сцена намеренно выпадает из стиля сайта — здесь нет ни точек, ни золота
- * Golden Record, а интерфейс приборный: частота кадров, разрешение сцены,
- * панель параметров и горячие клавиши. Общее с /space только одно — тексты
- * тел: они берутся из тех же словарей и соединяются по идентификатору.
  *
  * Всё, что меняется каждый кадр, сюда не поднимается. Частота кадров
  * пишется прямо в узлы через ссылки, минуя React: перерисовывать дерево
@@ -81,16 +66,13 @@ function Space3DScene({ lang }: { lang: Lang }) {
    * в разметке — иначе он не растворится, а исчезнет щелчком.
    */
   const [build, setBuild] = useState<"running" | "fading" | "done">("running");
-  /** Долгая ли сборка. По ней показывается объяснение, см. ниже */
+  /** Долгая ли сборка. По ней показывается объяснение */
   const [slow, setSlow] = useState(false);
 
   // Уходя со страницы, возвращаем сцену к обзору: состояние живёт в модуле
   // и само по себе не сбросится
   useEffect(() => resetScene, []);
 
-  // На быстрой видеокарте сборка укладывается в пару секунд, и объясняться
-  // не за что: строка про минуту ожидания сама по себе тревожит. Она ждёт
-  // ровно столько, сколько ждёт терпеливый зритель
   useEffect(() => {
     if (build !== "running") return;
     const timer = window.setTimeout(() => setSlow(true), 4000);
@@ -167,9 +149,6 @@ function Space3DScene({ lang }: { lang: Lang }) {
     };
 
     const onKeyUp = (e: KeyboardEvent) => roamKey(e.key.toLowerCase(), false);
-
-    // Уход с вкладки не отпускает клавиши: без этого зажатая W улетала бы
-    // в бесконечность, пока страница висит в фоне
     const onBlur = () => releaseRoam();
 
     window.addEventListener("keydown", onKey);
@@ -194,20 +173,7 @@ function Space3DScene({ lang }: { lang: Lang }) {
       />
 
       {build !== "done" && (
-        <div
-          className={`${styles.loading} ${build === "fading" ? styles.loadingGone : ""}`}
-          role="status"
-          aria-live="polite"
-        >
-          <p className={styles.loadingTitle}>{t.loading.title}</p>
-          <div className={styles.loadingBar} aria-hidden="true" />
-          <p
-            className={`${styles.loadingNote} ${slow ? styles.shown : ""}`}
-            aria-hidden={!slow}
-          >
-            {t.loading.note}
-          </p>
-        </div>
+        <LoadingOverlay fading={build === "fading"} slow={slow} loading={t.loading} />
       )}
 
       <div className={`${ui_} ${styles.brand}`}>
@@ -234,13 +200,8 @@ function Space3DScene({ lang }: { lang: Lang }) {
             {otherUi.langName}
           </Link>
         </nav>
-        {/* Управление и горячие клавиши идут одной строкой под навигацией:
-            в углу они читаются как подпись к сцене, а не спорят за низ
-            экрана с рядом тел */}
         <p className={styles.hint} aria-hidden="true">
           {t.hint}
-          {/* Клавиши уходят первыми, когда строка перестаёт помещаться:
-              без мыши сцену не покрутить, а без хоткеев — вполне */}
           <span className={styles.keys}>
             {" · "}
             <kbd>WASD/QE</kbd> {t.keys.roam} · <kbd>H</kbd> {t.keys.hide} ·{" "}
@@ -254,59 +215,14 @@ function Space3DScene({ lang }: { lang: Lang }) {
         </p>
       </div>
 
-      <section className={`${ui_} ${styles.panel}`} aria-label={t.panel}>
-        <h2>{t.panel}</h2>
-        {SLIDERS.map(({ key, max }) => (
-          <div key={key} className={styles.row}>
-            <label htmlFor={`p-${key}`}>
-              {t.params[key]}
-              <span>{Math.round(params[key] * 100)}%</span>
-            </label>
-            <input
-              id={`p-${key}`}
-              type="range"
-              min={0}
-              max={max}
-              step={1}
-              value={Math.round(params[key] * 100)}
-              onChange={(e) => setParam(key, Number(e.target.value) / 100)}
-            />
-          </div>
-        ))}
-        <div className={styles.buttons}>
-          <button
-            type="button"
-            className={borders ? styles.on : undefined}
-            aria-pressed={borders}
-            onClick={toggleBorders}
-          >
-            {lang === "ru" ? "Границы" : "Borders"}
-          </button>
-          <button
-            type="button"
-            className={auto ? styles.on : undefined}
-            aria-pressed={auto}
-            onClick={toggleAuto}
-          >
-            {t.autoOrbit}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              resetView();
-              (Object.keys(DEFAULT_PARAMS) as (keyof Params)[]).forEach((key) =>
-                setParam(key, DEFAULT_PARAMS[key]),
-              );
-            }}
-          >
-            {t.reset}
-          </button>
-        </div>
-
-        {/* Сноска под приборами, а не над сценой: масштаб — свойство этой
-            модели, и признаваться в нём уместно там же, где её крутят */}
-        <p className={styles.note}>{t.scaleNote}</p>
-      </section>
+      <ControlsPanel
+        lang={lang}
+        t={t}
+        params={params}
+        borders={borders}
+        auto={auto}
+        layerClassName={ui_}
+      />
 
       <nav className={`${ui_} ${styles.rail}`} aria-label={t.bodiesLabel}>
         {bodies.map((item, index) => (
@@ -324,32 +240,7 @@ function Space3DScene({ lang }: { lang: Lang }) {
 
       <main className={`${ui_} ${styles.main}`} aria-live="polite">
         {body && (
-          // Ключ по телу: смена выбора перезапускает проявление карточки
-          <article key={body.id} className={styles.card}>
-            <p className={styles.eyebrow}>{body.eyebrow}</p>
-            <h2 className={styles.title}>{body.name}</h2>
-            <p className={styles.tagline}>{body.tagline}</p>
-
-            <dl className={styles.values}>
-              {body.stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt>{stat.label}</dt>
-                  <dd>{stat.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <p className={styles.text}>{body.body}</p>
-
-            <button
-              type="button"
-              className={styles.back}
-              onClick={() => selectBody3d(-1)}
-            >
-              <i aria-hidden="true">←</i>
-              {t.back}
-            </button>
-          </article>
+          <BodyCard body={body} backLabel={t.back} onClose={() => selectBody3d(-1)} />
         )}
       </main>
     </div>

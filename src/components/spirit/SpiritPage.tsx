@@ -6,8 +6,6 @@ import {
   SPIRIT_DAY,
   SPIRIT_SOURCES,
   SPIRIT_TEAM,
-  formatDay,
-  formatDaysAfter,
   getSpiritMatches,
   getUi,
   langPath,
@@ -15,13 +13,13 @@ import {
   spiritPath,
   type Lang,
 } from "@/content";
-import { DotPlate } from "./eco/DotPlate";
-import { EcoShell } from "./eco/EcoShell";
-import { ArrowLeftIcon, ArrowUpRightIcon } from "./eco/icons";
-import eco from "./eco/eco.module.css";
+import { twoDigits } from "@/lib/format";
+import { DotPlate } from "../eco/DotPlate";
+import { EcoShell } from "../eco/EcoShell";
+import { ArrowLeftIcon, ArrowUpRightIcon } from "../eco/icons";
+import eco from "../eco/eco.module.css";
+import { MatchSheet } from "./MatchSheet";
 import styles from "./SpiritPage.module.css";
-
-const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The /spirit page: a fan's note about 23 August 2026 and the trophy that
@@ -31,13 +29,6 @@ const twoDigits = (n: number) => String(n).padStart(2, "0");
  * a contents list standing in the margin; every part has a real heading, and
  * each title is its own sheet, stacked, instead of three narrow columns side
  * by side.
- *
- * Nothing that could get mixed up in translation is written here: score,
- * opponent, roster, date and source come from SPIRIT_STRUCTURE the same for
- * both languages, and the dictionary only supplies the words around them.
- *
- * No team or tournament marks anywhere, only names in the text: the figure is
- * the site's own dots.
  */
 export function SpiritPage({ lang }: { lang: Lang }) {
   const matches = getSpiritMatches(lang);
@@ -101,74 +92,15 @@ export function SpiritPage({ lang }: { lang: Lang }) {
               <h2 className={styles.h2}>{note.runLabel}</h2>
 
               <ol className={styles.sheets}>
-                {matches.map((match, index) => {
-                  const previous = index > 0 ? matches[index - 1] : undefined;
-                  // A title from a later day says how much later it came
-                  const later = previous !== undefined && previous.date !== match.date;
-
-                  return (
-                    <li key={match.id} className={styles.sheet}>
-                      <p className={styles.stamp}>
-                        <time dateTime={match.date}>{formatDay(match.date, lang)}</time>
-                        {later && (
-                          <span className={styles.gap}>
-                            {formatDaysAfter(previous.date, match.date, lang)}
-                          </span>
-                        )}
-                      </p>
-
-                      <h3 className={styles.prize}>{match.prize}</h3>
-                      <p className={styles.event}>
-                        {match.discipline}
-                        <span aria-hidden="true"> · </span>
-                        {match.event}
-                        <span aria-hidden="true"> · </span>
-                        {match.venue}
-                      </p>
-
-                      <p className={styles.score}>
-                        <span className={styles.side}>{SPIRIT_TEAM}</span>
-                        <b className={styles.digits}>
-                          <span>{match.score[0]}</span>
-                          <span className={styles.colon} aria-hidden="true">
-                            :
-                          </span>
-                          <span className={styles.lost}>{match.score[1]}</span>
-                        </b>
-                        <span className={`${styles.side} ${styles.away}`}>
-                          {match.opponent}
-                        </span>
-                      </p>
-
-                      <p className={styles.text}>{match.line}</p>
-
-                      <dl className={styles.roster}>
-                        <div>
-                          <dt>{note.scoreWord}</dt>
-                          <dd>{match.format}</dd>
-                        </div>
-                        <div>
-                          <dt>{note.rosterWord}</dt>
-                          <dd>{match.roster.join(" · ")}</dd>
-                        </div>
-                        <div>
-                          <dt>{note.coachWord}</dt>
-                          <dd>{match.coach}</dd>
-                        </div>
-                      </dl>
-
-                      <a
-                        className={`${eco.inkLink} ${styles.source}`}
-                        href={match.source}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {note.sourceWord}
-                        <ArrowUpRightIcon />
-                      </a>
-                    </li>
-                  );
-                })}
+                {matches.map((match, index) => (
+                  <MatchSheet
+                    key={match.id}
+                    match={match}
+                    previous={index > 0 ? matches[index - 1] : undefined}
+                    lang={lang}
+                    note={note}
+                  />
+                ))}
               </ol>
             </section>
 

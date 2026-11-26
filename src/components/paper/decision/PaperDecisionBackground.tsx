@@ -1,6 +1,6 @@
 "use client";
 
-import { useScheme } from "./eco/EcoShell";
+import { useScheme } from "../../eco/EcoShell";
 import GradientASCII from "./GradientASCII";
 import styles from "./PaperDecisionPage.module.css";
 

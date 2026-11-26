@@ -1,4 +1,4 @@
-import { PaperDecisionPage } from "@/components/PaperDecisionPage";
+import { PaperDecisionPage } from "@/components/paper/decision/PaperDecisionPage";
 import { buildPaperDecisionMetadata } from "../../../shared";
 
 export { ecoViewport as viewport } from "../../../shared";

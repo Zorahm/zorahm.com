@@ -1,4 +1,4 @@
-import { GargantuaPage } from "@/components/GargantuaPage";
+import { GargantuaPage } from "@/components/gargantua/GargantuaPage";
 import { buildGargantuaMetadata } from "../../../shared";
 
 export const metadata = buildGargantuaMetadata("ru");

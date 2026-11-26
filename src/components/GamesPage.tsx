@@ -10,6 +10,7 @@ import {
   type GameId,
   type Lang,
 } from "@/content";
+import { twoDigits } from "@/lib/format";
 import { GitHubCard } from "./eco/GitHubCard";
 import { DotPlate } from "./eco/DotPlate";
 import { EcoShell } from "./eco/EcoShell";
@@ -17,9 +18,6 @@ import { ArrowLeftIcon, PlayIcon } from "./eco/icons";
 import type { PlateShape } from "./eco/plate";
 import eco from "./eco/eco.module.css";
 import styles from "./GamesPage.module.css";
-
-/** Counters and indices are set in two digits: 01, 04 */
-const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 /** The dotted figure on each game's card; the games ship no screenshots */
 const COVERS: Record<GameId, PlateShape> = {

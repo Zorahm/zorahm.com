@@ -1,4 +1,4 @@
-import { SpiritPage } from "@/components/SpiritPage";
+import { SpiritPage } from "@/components/spirit/SpiritPage";
 import { buildSpiritMetadata } from "../../shared";
 
 export { ecoViewport as viewport } from "../../shared";
